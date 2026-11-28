@@ -2,9 +2,11 @@
 run's diffs (cli.read_diffs)."""
 
 import gzip
+import io
 import json
 import time
 import unittest
+import urllib.error
 from unittest import mock
 
 from nixkeeper_prs import cli, fetch, github, sources
@@ -285,6 +287,74 @@ class RateLimit(unittest.TestCase):
             self.assertRaises(fetch.RateLimited),
         ):
             fetch.get("https://api.github.com/x", tok="t")
+
+
+class GitHubHiccups(unittest.TestCase):
+    """GraphQL queries are tried again on GitHub's secondary rate limit and on
+    "something went wrong", not on the hour's limit or a wrong query."""
+
+    def error(self, code, headers=None, body=b""):
+        return urllib.error.HTTPError("u", code, "x", headers or {}, io.BytesIO(body))
+
+    def answer(self, body):
+        resp = mock.MagicMock()
+        resp.__enter__.return_value.read.return_value = json.dumps(body).encode()
+        return resp
+
+    def test_secondary_limit_waits_and_tries_again(self):
+        limited = self.error(403, {"Retry-After": "30"}, b"secondary rate limit")
+        with (
+            mock.patch(
+                "urllib.request.urlopen",
+                side_effect=[limited, self.answer({"data": 1})],
+            ),
+            mock.patch("time.sleep") as slept,
+            mock.patch("sys.stderr"),
+        ):
+            self.assertEqual(fetch.graphql("q", {}, "t"), 1)
+        self.assertIn(mock.call(30.0), slept.call_args_list)
+
+    def test_secondary_limit_wait(self):
+        self.assertEqual(fetch.secondary_limit_wait(self.error(429)), fetch.LIMIT_WAIT)
+        long = self.error(403, {"Retry-After": "9999"})
+        self.assertEqual(fetch.secondary_limit_wait(long), fetch.MAX_LIMIT_WAIT)
+        spent = self.error(403, {"x-ratelimit-remaining": "0"})
+        self.assertIsNone(fetch.secondary_limit_wait(spent))
+        self.assertIsNone(fetch.secondary_limit_wait(self.error(404)))
+
+    def test_the_hours_limit_isnt_waited_for(self):
+        spent = self.error(403, {"x-ratelimit-remaining": "0"})
+        with (
+            mock.patch("urllib.request.urlopen", side_effect=spent) as asked,
+            mock.patch("time.sleep"),
+            self.assertRaises(urllib.error.HTTPError),
+        ):
+            fetch.graphql("q", {}, "t")
+        self.assertEqual(asked.call_count, 1)
+
+    def test_something_went_wrong_is_tried_again(self):
+        wrong = {
+            "errors": [{"message": fetch.SOMETHING_WENT_WRONG + " on 2026-11-28."}]
+        }
+        answers = [self.answer(wrong), self.answer({"data": 2})]
+        with (
+            mock.patch("urllib.request.urlopen", side_effect=answers),
+            mock.patch("time.sleep"),
+            mock.patch("sys.stderr"),
+        ):
+            self.assertEqual(fetch.graphql("q", {}, "t"), 2)
+
+    def test_other_graphql_errors_stop(self):
+        bad = {"errors": [{"message": "Field 'x' doesn't exist"}]}
+        with (
+            mock.patch(
+                "urllib.request.urlopen", return_value=self.answer(bad)
+            ) as asked,
+            mock.patch("time.sleep"),
+            self.assertRaises(OSError),
+        ):
+            fetch.graphql("q", {}, "t")
+        self.assertEqual(asked.call_count, 1)
 
 
 class IssuesAndMerged(unittest.TestCase):

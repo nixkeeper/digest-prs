@@ -1,6 +1,9 @@
 """Asking GitHub and the other digests, politely: one request at a time, at
 most one a PAUSE, a User-Agent saying who asks, and a few tries on a server
-error before giving up (the run then publishes nothing new)."""
+error before giving up (the run then publishes nothing new). GraphQL queries
+are also tried again when GitHub's secondary rate limit refuses one (403 or
+429 with requests left), after the wait it asks for, and when the answer
+says something went wrong on GitHub's side."""
 
 import json
 import os
@@ -17,6 +20,15 @@ TRIES = 3
 # Server errors worth trying again after a wait (GitHub's GraphQL answers 502
 # when a query takes too long).
 RETRY = {500, 502, 503, 504}
+# GitHub's secondary rate limit (too many requests in a short time, whatever
+# is left of the hour's): 403 or 429, with requests left. Its documentation
+# asks to wait Retry-After seconds when given, else at least a minute.
+LIMITED = {403, 429}
+LIMIT_WAIT = 60
+MAX_LIMIT_WAIT = 300
+# GraphQL's answer (200) when a query failed on GitHub's side, as a 502 does
+# (2026-11-28: "Something went wrong while executing your query on ...").
+SOMETHING_WENT_WRONG = "Something went wrong while executing your query"
 _last = 0.0
 
 
@@ -28,18 +40,54 @@ def _pace():
     _last = time.monotonic()
 
 
-def _open(req, timeout=60):
+def secondary_limit_wait(error):
+    """Seconds to wait when GitHub's answer (an HTTPError) is its secondary
+    rate limit: its Retry-After, else LIMIT_WAIT, at most MAX_LIMIT_WAIT.
+    None for another code, or with no requests left (the hour's limit, not
+    worth waiting for)."""
+    headers = error.headers or {}
+    if error.code not in LIMITED or headers.get("x-ratelimit-remaining") == "0":
+        return None
+    try:
+        wait = float(headers.get("Retry-After"))
+    except (TypeError, ValueError):
+        wait = LIMIT_WAIT
+    return min(max(wait, 1), MAX_LIMIT_WAIT)
+
+
+def _message(error):
+    """The first line of an HTTP error's body, for the log."""
+    try:
+        body = error.read(500).decode(errors="replace").strip()
+    except (OSError, AttributeError):
+        return ""
+    return body.splitlines()[0][:200] if body else ""
+
+
+def _open(req, timeout=60, limit_waits=False):
     """The response's body, tried TRIES times on a server error or no
-    answer; raises the last error."""
+    answer, and with limit_waits (GraphQL's queries) on GitHub's secondary
+    rate limit, after the wait it asks for; raises the last error."""
     for attempt in range(TRIES):
         _pace()
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
         except urllib.error.HTTPError as e:
-            e.close()
-            if e.code not in RETRY or attempt == TRIES - 1:
+            wait = secondary_limit_wait(e) if limit_waits else None
+            if (e.code not in RETRY and wait is None) or attempt == TRIES - 1:
+                e.close()
                 raise
+            said = _message(e)
+            e.close()
+            if wait is not None:
+                print(
+                    f"  {req.full_url}: {e.code}, secondary rate limit"
+                    f"{f' ({said})' if said else ''}: waiting {wait:.0f} s",
+                    file=sys.stderr,
+                )
+                time.sleep(wait)
+                continue
             print(f"  {req.full_url}: {e.code}, trying again", file=sys.stderr)
         except (urllib.error.URLError, TimeoutError) as e:
             if attempt == TRIES - 1:
@@ -82,7 +130,9 @@ def token():
 
 
 def graphql(query, variables, tok):
-    """The data of a GraphQL query; raises on errors in the answer."""
+    """The data of a GraphQL query, tried again (TRIES times in all) when the
+    answer says something went wrong on GitHub's side; raises on other
+    errors in the answer."""
     body = json.dumps({"query": query, "variables": variables}).encode()
     req = urllib.request.Request(
         GRAPHQL_URL,
@@ -93,7 +143,14 @@ def graphql(query, variables, tok):
             "Content-Type": "application/json",
         },
     )
-    answer = json.loads(_open(req, timeout=90))
-    if answer.get("errors"):
-        raise OSError(f"GraphQL: {answer['errors'][0].get('message')}")
-    return answer["data"]
+    for attempt in range(TRIES):
+        answer = json.loads(_open(req, timeout=90, limit_waits=True))
+        errors = answer.get("errors")
+        if not errors:
+            return answer["data"]
+        message = str(errors[0].get("message"))
+        if not message.startswith(SOMETHING_WENT_WRONG) or attempt == TRIES - 1:
+            raise OSError(f"GraphQL: {message}")
+        print(f"  {GRAPHQL_URL}: {message}; trying again", file=sys.stderr)
+        time.sleep(10 * (attempt + 1))
+    raise AssertionError("unreachable")
