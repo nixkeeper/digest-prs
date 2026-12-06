@@ -1,0 +1,101 @@
+{
+  "alreadyIn": 60,
+  "blocksBot": 260,
+  "buckets": {
+    "bot": 2573,
+    "by-name": 4984,
+    "ci": 57,
+    "ci-bot": 206,
+    "cve": 25,
+    "docs": 939,
+    "drop": 38,
+    "haskell": 76,
+    "init": 3217,
+    "lib": 316,
+    "nixos": 2490,
+    "node": 10,
+    "python": 2070,
+    "tiny": 4561,
+    "treewide": 115,
+    "update": 3336,
+    "version-only": 2688
+  },
+  "diffs": {
+    "known": 13033,
+    "pending": 0,
+    "readNow": 21
+  },
+  "format": 1,
+  "fullSweepAt": "2026-12-06T14:15:33+00:00",
+  "generatedAt": "2026-12-06T16:21:24+00:00",
+  "groups": {
+    "sameChange": 3,
+    "sameDiff": 49,
+    "samePackage": 161
+  },
+  "hydraFailing": 221,
+  "issues": {
+    "at": "2026-12-06T16:15:37+00:00",
+    "buildFailures": {
+      "builds": 174,
+      "failing": 30,
+      "markedBroken": 8,
+      "noJob": 110,
+      "notForHydra": 2,
+      "platformNotBuilt": 7,
+      "removed": 11,
+      "unfree": 29,
+      "variant": 95,
+      "waiting": 4
+    },
+    "count": 10083,
+    "updateRequests": {
+      "done": 26,
+      "notFound": 15,
+      "notVersion": 7,
+      "open": 92,
+      "partly": 20
+    },
+    "updateRequestsTheBotReaches": 77
+  },
+  "mergeBot": {
+    "eligible": 1288,
+    "ready": 1157
+  },
+  "merged": {
+    "at": "2026-12-06T16:15:37+00:00",
+    "count": 1524,
+    "revision": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+    "since": "2026-12-01T01:18:00Z"
+  },
+  "prs": 13336,
+  "staging": {
+    "at": "2026-12-06T16:15:37+00:00",
+    "count": 543,
+    "since": "2026-11-16T00:00:00Z",
+    "stagingNext": {
+      "lastMerged": {
+        "cut": "2026-11-16T00:00:00Z",
+        "merged": "2026-11-23T13:25:42Z",
+        "n": 588926,
+        "open": false,
+        "title": "staging-next 2026-11-16"
+      },
+      "open": {
+        "cut": "2026-12-04T00:00:00Z",
+        "merged": null,
+        "n": 597473,
+        "open": true,
+        "title": "staging-next 2026-12-04 (not a full one)"
+      }
+    }
+  },
+  "states": {
+    "downgrade": 148,
+    "overtaken": 54,
+    "preRelease": 20,
+    "snapshotToRelease": 84,
+    "superseded": 130
+  },
+  "sweep": "changed"
+}
