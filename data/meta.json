@@ -1,0 +1,95 @@
+{
+  "alreadyIn": 53,
+  "blocksBot": 297,
+  "buckets": {
+    "bot": 2608,
+    "by-name": 5104,
+    "ci": 59,
+    "ci-bot": 177,
+    "cve": 34,
+    "docs": 956,
+    "drop": 45,
+    "haskell": 90,
+    "init": 3215,
+    "lib": 318,
+    "nixos": 2520,
+    "node": 10,
+    "python": 2060,
+    "tiny": 4615,
+    "treewide": 104,
+    "update": 3430,
+    "version-only": 2721
+  },
+  "diffs": {
+    "known": 13225,
+    "pending": 0,
+    "readNow": 18
+  },
+  "format": 1,
+  "fullSweepAt": "2026-12-11T17:15:46+00:00",
+  "generatedAt": "2026-12-12T11:38:33+00:00",
+  "groups": {
+    "sameChange": 2,
+    "sameDiff": 49,
+    "samePackage": 175
+  },
+  "hydraFailing": 207,
+  "issues": {
+    "at": "2026-12-12T11:33:27+00:00",
+    "buildFailures": {
+      "builds": 177,
+      "failing": 35,
+      "markedBroken": 8,
+      "noJob": 110,
+      "notForHydra": 2,
+      "platformNotBuilt": 8,
+      "removed": 1,
+      "unfree": 31,
+      "variant": 94,
+      "waiting": 5
+    },
+    "count": 10005,
+    "updateRequests": {
+      "done": 13,
+      "notFound": 11,
+      "notVersion": 7,
+      "open": 95,
+      "partly": 20
+    },
+    "updateRequestsTheBotReaches": 79
+  },
+  "mergeBot": {
+    "eligible": 1323,
+    "ready": 1179
+  },
+  "merged": {
+    "at": "2026-12-12T11:33:27+00:00",
+    "count": 709,
+    "revision": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+    "since": "2026-12-09T18:26:48Z"
+  },
+  "prs": 13521,
+  "staging": {
+    "at": "2026-12-12T11:33:27+00:00",
+    "count": 211,
+    "since": "2026-12-04T00:00:00Z",
+    "stagingNext": {
+      "lastMerged": {
+        "cut": "2026-12-04T00:00:00Z",
+        "merged": "2026-12-12T05:06:58Z",
+        "n": 597473,
+        "open": false,
+        "title": "staging-next 2026-12-04 (not a full one)"
+      },
+      "open": null
+    }
+  },
+  "states": {
+    "downgrade": 146,
+    "overtaken": 58,
+    "preRelease": 19,
+    "snapshotToRelease": 84,
+    "superseded": 141
+  },
+  "sweep": "changed"
+}
