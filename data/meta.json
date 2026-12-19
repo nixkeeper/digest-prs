@@ -1,0 +1,101 @@
+{
+  "alreadyIn": 53,
+  "blocksBot": 328,
+  "buckets": {
+    "bot": 2819,
+    "by-name": 5352,
+    "ci": 63,
+    "ci-bot": 200,
+    "cve": 38,
+    "docs": 979,
+    "drop": 41,
+    "haskell": 87,
+    "init": 3156,
+    "lib": 319,
+    "nixos": 2540,
+    "node": 9,
+    "python": 2134,
+    "tiny": 4926,
+    "treewide": 107,
+    "update": 3731,
+    "version-only": 2975
+  },
+  "diffs": {
+    "known": 13563,
+    "pending": 0,
+    "readNow": 30
+  },
+  "format": 1,
+  "fullSweepAt": "2026-12-18T21:15:37+00:00",
+  "generatedAt": "2026-12-19T20:21:23+00:00",
+  "groups": {
+    "sameChange": 3,
+    "sameDiff": 58,
+    "samePackage": 179
+  },
+  "hydraFailing": 225,
+  "issues": {
+    "at": "2026-12-19T20:15:40+00:00",
+    "buildFailures": {
+      "builds": 177,
+      "failing": 33,
+      "markedBroken": 8,
+      "noJob": 112,
+      "notForHydra": 2,
+      "platformNotBuilt": 8,
+      "removed": 1,
+      "unfree": 30,
+      "variant": 94,
+      "waiting": 4
+    },
+    "count": 10024,
+    "updateRequests": {
+      "done": 8,
+      "notFound": 11,
+      "notVersion": 7,
+      "open": 95,
+      "partly": 20
+    },
+    "updateRequestsTheBotReaches": 81
+  },
+  "mergeBot": {
+    "eligible": 1481,
+    "ready": 1341
+  },
+  "merged": {
+    "at": "2026-12-19T20:15:40+00:00",
+    "count": 666,
+    "revision": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+    "since": "2026-12-16T22:32:21Z"
+  },
+  "prs": 13853,
+  "staging": {
+    "at": "2026-12-19T20:15:40+00:00",
+    "count": 484,
+    "since": "2026-12-04T00:00:00Z",
+    "stagingNext": {
+      "lastMerged": {
+        "cut": "2026-12-04T00:00:00Z",
+        "merged": "2026-12-12T05:06:58Z",
+        "n": 597473,
+        "open": false,
+        "title": "staging-next 2026-12-04 (not a full one)"
+      },
+      "open": {
+        "cut": "2026-12-12T00:00:00Z",
+        "merged": null,
+        "n": 601400,
+        "open": true,
+        "title": "staging-next 2026-12-12"
+      }
+    }
+  },
+  "states": {
+    "downgrade": 143,
+    "overtaken": 56,
+    "preRelease": 18,
+    "snapshotToRelease": 87,
+    "superseded": 136
+  },
+  "sweep": "changed"
+}
