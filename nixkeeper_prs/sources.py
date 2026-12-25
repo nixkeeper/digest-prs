@@ -157,12 +157,13 @@ def master(index, rows):
 
 
 def jobs(rows):
-    """{attribute in lower case: {system: {"status", "build", "reason"?}}}
-    of Hydra's jobs (rows: hydra's); reason: why a failed build failed
-    (nixkeeper-hydra's, from its log)."""
+    """{attribute in lower case: {system: {"attr", "status", "build",
+    "reason"?}}} of Hydra's jobs (rows: hydra's); attr: the attribute as
+    Hydra names it, whose case its links need; reason: why a failed build
+    failed (nixkeeper-hydra's, from its log)."""
     found = {}
     for row in rows:
-        job = {"status": row["status"], "build": row["build"]}
+        job = {"attr": row["attr"], "status": row["status"], "build": row["build"]}
         if row.get("failedBecause"):
             job["reason"] = row["failedBecause"]
         found.setdefault(row["attr"].lower(), {})[row["system"]] = job

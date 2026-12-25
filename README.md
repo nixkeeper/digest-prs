@@ -101,9 +101,9 @@ On the `data` branch:
   when the title says more than the package and where ("with ROCm", "in a
   non-default store"): only a person can check those. With no Hydra job by
   the title's name, the package is checked under the name it has now
-  (`checkedAs`: `python314Packages.foo` for an older Python's
-  `python311Packages.foo`, `borgbackup` for `borgbackup-1.2.6`, a rename's
-  new name), else the verdict says why there's none: `removed` (in
+  (`checkedAs`, as Hydra writes it: `python314Packages.foo` for
+  `python3Packages.foo` or an older Python's `python311Packages.foo`,
+  `borgbackup` for `borgbackup-1.2.6`, a rename's new name), else the verdict says why there's none: `removed` (in
   nixpkgs' `pkgs/top-level/aliases.nix`, read from GitHub, with its throw's
   `reason`: a candidate to close), `renamed` (`to`, with no job either),
   `unfree`, `markedBroken`, `notForHydra` (`meta.hydraPlatforms` empty:
