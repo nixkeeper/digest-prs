@@ -166,7 +166,7 @@ class Sources(unittest.TestCase):
         self.assertEqual(sources.master(index, rows), {"wesnoth": "1.18.9"})
         self.assertEqual(
             sources.jobs(rows)["wesnoth"]["aarch64-linux"],
-            {"status": "ok", "build": "2"},
+            {"attr": "wesnoth", "status": "ok", "build": "2"},
         )
 
     def test_queue(self):

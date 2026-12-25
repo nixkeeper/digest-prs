@@ -522,8 +522,8 @@ const HYDRA_JOB = 'https://hydra.nixos.org/job/nixpkgs/unstable/';
 function hydraCell(i) {
   const h = i.hydra;
   if (!h) return '';
-  // Checked under the name it has now (an older Python's set, a version in
-  // the title, a rename): that one's jobs.
+  // Checked under Hydra's name for it (python3Packages or an older Python's
+  // set, a version in the title, a rename): that one's jobs.
   const name = h.checkedAs || h.package;
   const job = (system) =>
     `<a href="${HYDRA_JOB}${encodeURIComponent(`${name}.${system}`)}">${esc(system)}</a>`;

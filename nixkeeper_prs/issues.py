@@ -74,7 +74,7 @@ def parse(title):
 
 
 def jobs_for(package, jobs):
-    """The package's Hydra jobs ({system: {"status", "reason"?, "build"}}),
+    """The package's Hydra jobs ({system: {"attr", "status", "reason"?, "build"}}),
     by its attribute (any case, python3Packages by its versioned set)."""
     key = package.lower()
     return jobs.get(key) or jobs.get(PYTHON_ALIAS.sub(PYTHON_SET, key)) or {}
@@ -149,9 +149,11 @@ def check(title, jobs, index=None, aliases=None):
     Hydra doesn't make: musl, static, cross...), "platformNotBuilt" (only
     platforms Hydra doesn't build, x86_64-darwin); and with no job by the
     title's name (no_job's): "removed", "renamed", "unfree",
-    "markedBroken", "notForHydra", "noJob". checkedAs: the name checked
-    instead (alternatives': python314Packages.foo for python311Packages.foo,
-    borgbackup for borgbackup-1.2.6, a rename's new name). index: {attribute
+    "markedBroken", "notForHydra", "noJob". checkedAs: Hydra's
+    name for what was checked, when it isn't the title's
+    (python314Packages.foo for python3Packages.foo, or alternatives': for
+    python311Packages.foo, borgbackup for borgbackup-1.2.6, a rename's new
+    name). index: {attribute
     in lower case: sources.channel's entry}; aliases: sources.aliases'."""
     package, platforms, condition = parse(title)
     if not package:
@@ -166,10 +168,13 @@ def check(title, jobs, index=None, aliases=None):
     if not mine and alias(aliases, "removed", package) is None:
         for other in alternatives(package, aliases):
             if mine := jobs_for(other, jobs):
-                found["checkedAs"] = other
                 break
     if not mine:
         return no_job(found, package, index, aliases)
+    # As Hydra names it: its links need the exact attribute.
+    attr = next(iter(mine.values()))["attr"]
+    if attr != package:
+        found["checkedAs"] = attr
     wanted = [
         system
         for system in sorted(mine)

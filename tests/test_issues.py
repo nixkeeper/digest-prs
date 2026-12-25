@@ -17,8 +17,14 @@ JOBS = {
     "openroad": {"x86_64-linux": {"status": "failed", "build": "5", "reason": "link"}},
     "llama-cpp": {"x86_64-linux": {"status": "ok", "build": "6"}},
     "foo": {"x86_64-linux": {"status": "dependency", "build": "7"}},
-    "python314packages.accelerate": {"x86_64-linux": {"status": "ok", "build": "8"}},
+    "python314Packages.accelerate": {"x86_64-linux": {"status": "ok", "build": "8"}},
     "bar": {"x86_64-linux": {"status": "ok", "build": "9"}},
+}
+# As sources.jobs gives them: by the attribute in lower case, each with the
+# attribute as Hydra has it.
+JOBS = {
+    attr.lower(): {system: {"attr": attr, **job} for system, job in systems.items()}
+    for attr, systems in JOBS.items()
 }
 
 
@@ -170,15 +176,30 @@ mapAliases {
         for title, as_, verdict in (
             (
                 "Build failure: python311Packages.accelerate",
-                "python314packages.accelerate",
+                "python314Packages.accelerate",
                 "builds",
             ),
+            (
+                "Build failure: python3Packages.accelerate",
+                "python314Packages.accelerate",
+                "builds",
+            ),
+            # Another case than Hydra's.
+            ("Build failure: Logcheck", "logcheck", "builds"),
             ("Build failure: po4a-0.69", "po4a", "failing"),
             ("Build failure: oldname", "logcheck", "builds"),
         ):
             with self.subTest(title):
                 found = self.verdict(title)
                 self.assertEqual((found["verdict"], found["checkedAs"]), (verdict, as_))
+
+    def test_hydras_own_name_isnt_repeated(self):
+        for title in (
+            "Build failure: logcheck",
+            "Build failure: python314Packages.accelerate",
+        ):
+            with self.subTest(title):
+                self.assertNotIn("checkedAs", self.verdict(title))
 
     def test_what_hydra_doesnt_build(self):
         self.assertEqual(
