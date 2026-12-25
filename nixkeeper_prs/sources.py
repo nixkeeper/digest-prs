@@ -42,11 +42,13 @@ PYTHON_ALIASES_URL = os.environ.get(
     "NIXKEEPER_PRS_PYTHON_ALIASES",
     "https://raw.githubusercontent.com/NixOS/nixpkgs/master/pkgs/top-level/python-aliases.nix",
 )
-# The Python set its aliases are kept under (as rows are named).
-PYTHON_SET = "python313packages."
 # Titles name Python packages by their alias (python3Packages.foo), the index
-# by the versioned set it points to.
-ALIASES = ((re.compile(r"^python3Packages\."), "python313Packages."),)
+# by the versioned set it points to: nixpkgs' default Python
+# (tests/test_github.py checks it's still this one).
+PYTHON_PACKAGES = "python314Packages."
+ALIASES = ((re.compile(r"^python3Packages\."), PYTHON_PACKAGES),)
+# The set in lower case, as names are compared: its aliases are kept under it.
+PYTHON_SET = PYTHON_PACKAGES.lower()
 # A package directory: pkgs/by-name/<shard>/<name>/...
 BY_NAME = re.compile(r"^pkgs/by-name/[^/]+/([^/]+)/")
 
@@ -101,7 +103,7 @@ def aliases(url=ALIASES_URL, python_url=PYTHON_ALIASES_URL):
     """nixpkgs' aliases.nix and python-aliases.nix read for what they say of
     each name: {"removed": {name in lower case: the reason its throw
     gives}, "renamed": {name in lower case: the new attribute}}, the Python
-    set's under PYTHON_SET (python313packages.foo). A reading of the Nix
+    set's under PYTHON_SET (python314packages.foo). A reading of the Nix
     files' lines, not an evaluation: what doesn't look like either is left
     out."""
     found = parse_aliases(fetch.get(url).decode())

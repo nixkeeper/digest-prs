@@ -17,7 +17,7 @@ JOBS = {
     "openroad": {"x86_64-linux": {"status": "failed", "build": "5", "reason": "link"}},
     "llama-cpp": {"x86_64-linux": {"status": "ok", "build": "6"}},
     "foo": {"x86_64-linux": {"status": "dependency", "build": "7"}},
-    "python313packages.accelerate": {"x86_64-linux": {"status": "ok", "build": "8"}},
+    "python314packages.accelerate": {"x86_64-linux": {"status": "ok", "build": "8"}},
     "bar": {"x86_64-linux": {"status": "ok", "build": "9"}},
 }
 
@@ -143,10 +143,10 @@ mapAliases {
             sources.fetch, "get", side_effect=lambda url, *a, **k: texts[url].encode()
         ):
             aliases = sources.aliases()
-        self.assertNotIn("python313packages.checkinpkgs", aliases["renamed"])
+        self.assertNotIn("python314packages.checkinpkgs", aliases["renamed"])
         self.assertEqual(
-            aliases["renamed"]["python313packages.iterfzf2"],
-            "python313packages.iterfzf",
+            aliases["renamed"]["python314packages.iterfzf2"],
+            "python314packages.iterfzf",
         )
         # Whichever Python's set the title names.
         for title in (
@@ -170,7 +170,7 @@ mapAliases {
         for title, as_, verdict in (
             (
                 "Build failure: python311Packages.accelerate",
-                "python313packages.accelerate",
+                "python314packages.accelerate",
                 "builds",
             ),
             ("Build failure: po4a-0.69", "po4a", "failing"),
@@ -204,7 +204,7 @@ INDEX = {
     "synergy": {"version": "1.14.6.19-stable"},
     "cassandra": {"version": "4.1.8"},
     "zitadel": {"version": "2.80.0"},
-    "python313Packages.foo": {"version": "1.0"},
+    "python314Packages.foo": {"version": "1.0"},
 }
 NAMES = {a.lower(): a for a in INDEX}
 
