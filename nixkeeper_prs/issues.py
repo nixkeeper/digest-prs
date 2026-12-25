@@ -15,6 +15,7 @@ guess: each issue says what it checked."""
 import re
 
 from . import nixversions
+from .sources import PYTHON_SET
 
 BUILD_FAILURE = re.compile(r"^\s*\[?build failure\]?\s*:?", re.IGNORECASE)
 PACKAGE = re.compile(r"^[\s`'\"]*([A-Za-z_][\w.+-]*)")
@@ -45,7 +46,6 @@ PYTHON_ALIAS = re.compile(r"^python3Packages\.", re.IGNORECASE)
 # An older Python's set, gone from nixpkgs (python311Packages.foo): the
 # package is checked in the current one.
 OLD_PYTHON = re.compile(r"^python3\d+Packages\.", re.IGNORECASE)
-CURRENT_PYTHON = "python313packages."
 # A package named with its version ("borgbackup-1.2.6"): checked without it.
 WITH_VERSION = re.compile(r"^(.+?)-(\d[\w.]*)$")
 
@@ -77,7 +77,7 @@ def jobs_for(package, jobs):
     """The package's Hydra jobs ({system: {"status", "reason"?, "build"}}),
     by its attribute (any case, python3Packages by its versioned set)."""
     key = package.lower()
-    return jobs.get(key) or jobs.get(PYTHON_ALIAS.sub("python313packages.", key)) or {}
+    return jobs.get(key) or jobs.get(PYTHON_ALIAS.sub(PYTHON_SET, key)) or {}
 
 
 def alias_keys(package):
@@ -87,7 +87,7 @@ def alias_keys(package):
     key = package.lower()
     keys = [key]
     if OLD_PYTHON.match(package) or PYTHON_ALIAS.match(package):
-        keys.append(CURRENT_PYTHON + key.split(".", 1)[1])
+        keys.append(PYTHON_SET + key.split(".", 1)[1])
     return list(dict.fromkeys(keys))
 
 
@@ -102,8 +102,8 @@ def alternatives(package, aliases):
     Python set (an older one's is gone), without a version in its name, the
     attribute a rename points to."""
     found = []
-    if OLD_PYTHON.match(package) and not package.lower().startswith(CURRENT_PYTHON):
-        found.append(CURRENT_PYTHON + package.split(".", 1)[1])
+    if OLD_PYTHON.match(package) and not package.lower().startswith(PYTHON_SET):
+        found.append(PYTHON_SET + package.split(".", 1)[1])
     if m := WITH_VERSION.match(package):
         found.append(m.group(1))
     if new := alias(aliases, "renamed", package):
@@ -150,7 +150,7 @@ def check(title, jobs, index=None, aliases=None):
     platforms Hydra doesn't build, x86_64-darwin); and with no job by the
     title's name (no_job's): "removed", "renamed", "unfree",
     "markedBroken", "notForHydra", "noJob". checkedAs: the name checked
-    instead (alternatives': python313Packages.foo for python311Packages.foo,
+    instead (alternatives': python314Packages.foo for python311Packages.foo,
     borgbackup for borgbackup-1.2.6, a rename's new name). index: {attribute
     in lower case: sources.channel's entry}; aliases: sources.aliases'."""
     package, platforms, condition = parse(title)
@@ -248,7 +248,7 @@ def check_update(title, index, names, master, open_updates, queue=None):
     package, frm, to = m.group(1), plain(m.group(2)), plain(m.group(3))
     found = {"package": package, "from": frm, "to": to}
     key = package.lower()
-    attr = names.get(key) or names.get(PYTHON_ALIAS.sub("python313packages.", key))
+    attr = names.get(key) or names.get(PYTHON_ALIAS.sub(PYTHON_SET, key))
     if not attr:
         found["verdict"] = "notFound"
         return found

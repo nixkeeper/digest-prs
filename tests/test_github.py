@@ -4,6 +4,7 @@ run's diffs (cli.read_diffs)."""
 import gzip
 import io
 import json
+import sys
 import time
 import unittest
 import urllib.error
@@ -189,8 +190,14 @@ class Sources(unittest.TestCase):
 
     def test_alias(self):
         self.assertEqual(
-            sources.canonical("python3Packages.foo"), "python313Packages.foo"
+            sources.canonical("python3Packages.foo"), "python314Packages.foo"
         )
+
+    def test_python_set_is_the_default_python(self):
+        # The flake runs the tests with nixpkgs' python3: when an update of
+        # nixpkgs changes it, sources.PYTHON_PACKAGES has to follow.
+        default = f"python{sys.version_info.major}{sys.version_info.minor}Packages."
+        self.assertEqual(sources.PYTHON_PACKAGES, default)
 
 
 if __name__ == "__main__":

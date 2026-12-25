@@ -31,7 +31,7 @@ def pr(n, title, author="someone", files=("pkgs/by-name/fo/foo/package.nix",), *
 INDEX = {
     "foo": {"pname": "foo", "version": "1.0", "maintainers": ["Alice", "bob"]},
     "bar": {"pname": "bar", "version": "2.0", "maintainers": ["bob"]},
-    "python313Packages.baz": {"pname": "baz", "version": "0.5", "maintainers": []},
+    "python314Packages.baz": {"pname": "baz", "version": "0.5", "maintainers": []},
 }
 
 
