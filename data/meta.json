@@ -1,0 +1,94 @@
+{
+  "alreadyIn": 48,
+  "blocksBot": 372,
+  "buckets": {
+    "bot": 2811,
+    "by-name": 5434,
+    "ci": 79,
+    "ci-bot": 184,
+    "cve": 40,
+    "docs": 1026,
+    "drop": 45,
+    "haskell": 88,
+    "init": 3190,
+    "lib": 333,
+    "nixos": 2597,
+    "node": 9,
+    "python": 2128,
+    "tiny": 4949,
+    "treewide": 126,
+    "update": 3801,
+    "version-only": 2969
+  },
+  "diffs": {
+    "known": 13796,
+    "pending": 0,
+    "readNow": 18
+  },
+  "format": 1,
+  "fullSweepAt": "2026-12-26T00:15:44+00:00",
+  "generatedAt": "2026-12-26T21:21:07+00:00",
+  "groups": {
+    "sameChange": 3,
+    "sameDiff": 52,
+    "samePackage": 180
+  },
+  "hydraFailing": 467,
+  "issues": {
+    "at": "2026-12-26T21:15:45+00:00",
+    "buildFailures": {
+      "builds": 148,
+      "failing": 53,
+      "markedBroken": 8,
+      "noJob": 111,
+      "notForHydra": 2,
+      "platformNotBuilt": 6,
+      "unfree": 29,
+      "variant": 94,
+      "waiting": 22
+    },
+    "count": 10061,
+    "updateRequests": {
+      "done": 10,
+      "notFound": 12,
+      "notVersion": 7,
+      "open": 92,
+      "partly": 22
+    },
+    "updateRequestsTheBotReaches": 83
+  },
+  "mergeBot": {
+    "eligible": 1484,
+    "ready": 1353
+  },
+  "merged": {
+    "at": "2026-12-26T21:15:45+00:00",
+    "count": 521,
+    "revision": "cdaea047fcab9e534ffff5011e32872ec500665d",
+    "since": "2026-12-24T17:34:10Z"
+  },
+  "prs": 14109,
+  "staging": {
+    "at": "2026-12-26T21:15:45+00:00",
+    "count": 392,
+    "since": "2026-12-12T00:00:00Z",
+    "stagingNext": {
+      "lastMerged": {
+        "cut": "2026-12-12T00:00:00Z",
+        "merged": "2026-12-24T04:44:46Z",
+        "n": 601400,
+        "open": false,
+        "title": "staging-next 2026-12-12"
+      },
+      "open": null
+    }
+  },
+  "states": {
+    "downgrade": 141,
+    "overtaken": 60,
+    "preRelease": 17,
+    "snapshotToRelease": 86,
+    "superseded": 101
+  },
+  "sweep": "changed"
+}
