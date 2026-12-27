@@ -16,7 +16,15 @@ USER_AGENT = "nixkeeper-prs (+https://github.com/nixkeeper/digest-prs)"
 GRAPHQL_URL = "https://api.github.com/graphql"
 # Seconds from one request to the next.
 PAUSE = 1.0
-TRIES = 3
+# Seconds before each retry of a failed request.
+RETRY_DELAYS = (10, 20)
+TRIES = len(RETRY_DELAYS) + 1
+# The same for files on GitHub's raw file server (the other digests, nixpkgs'
+# aliases), tried for about four minutes: it can answer 503 for a while
+# (2026-12-27: "Backend.max_conn reached"), and a run without the digests
+# publishes nothing.
+RAW_HOST = "raw.githubusercontent.com"
+RAW_RETRY_DELAYS = (5, 15, 30, 60, 120)
 # Server errors worth trying again after a wait (GitHub's GraphQL answers 502
 # when a query takes too long).
 RETRY = {500, 502, 503, 504}
@@ -65,17 +73,19 @@ def _message(error):
 
 
 def _open(req, timeout=60, limit_waits=False):
-    """The response's body, tried TRIES times on a server error or no
-    answer, and with limit_waits (GraphQL's queries) on GitHub's secondary
-    rate limit, after the wait it asks for; raises the last error."""
-    for attempt in range(TRIES):
+    """The response's body, tried again on a server error or no answer,
+    after RETRY_DELAYS (RAW_RETRY_DELAYS for a file on RAW_HOST), and with
+    limit_waits (GraphQL's queries) on GitHub's secondary rate limit, after
+    the wait it asks for; raises the last error."""
+    delays = RAW_RETRY_DELAYS if req.host == RAW_HOST else RETRY_DELAYS
+    for delay in (*delays, None):  # None: the last try
         _pace()
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
         except urllib.error.HTTPError as e:
             wait = secondary_limit_wait(e) if limit_waits else None
-            if (e.code not in RETRY and wait is None) or attempt == TRIES - 1:
+            if (e.code not in RETRY and wait is None) or delay is None:
                 e.close()
                 raise
             said = _message(e)
@@ -90,10 +100,10 @@ def _open(req, timeout=60, limit_waits=False):
                 continue
             print(f"  {req.full_url}: {e.code}, trying again", file=sys.stderr)
         except (urllib.error.URLError, TimeoutError) as e:
-            if attempt == TRIES - 1:
+            if delay is None:
                 raise
             print(f"  {req.full_url}: {e}, trying again", file=sys.stderr)
-        time.sleep(10 * (attempt + 1))
+        time.sleep(delay)
     raise AssertionError("unreachable")
 
 
@@ -152,5 +162,5 @@ def graphql(query, variables, tok):
         if not message.startswith(SOMETHING_WENT_WRONG) or attempt == TRIES - 1:
             raise OSError(f"GraphQL: {message}")
         print(f"  {GRAPHQL_URL}: {message}; trying again", file=sys.stderr)
-        time.sleep(10 * (attempt + 1))
+        time.sleep(RETRY_DELAYS[attempt])
     raise AssertionError("unreachable")
