@@ -364,6 +364,58 @@ class GitHubHiccups(unittest.TestCase):
         self.assertEqual(asked.call_count, 1)
 
 
+class ServerErrors(unittest.TestCase):
+    """A file on GitHub's raw file server is tried for longer than the rest."""
+
+    RAW = "https://raw.githubusercontent.com/nixkeeper/digest-builds/data/x"
+
+    def fetched(self, url, failures, code=503):
+        """fetch.get(url) after some failures (code None: no answer):
+        (what it returned, or the code it gave up on, the seconds waited
+        before each retry)."""
+        resp = mock.MagicMock()
+        resp.__enter__.return_value.read.return_value = b"file"
+        errors = [
+            urllib.error.HTTPError(url, code, "x", {}, io.BytesIO(b""))
+            if code
+            else urllib.error.URLError("connection reset")
+            for _ in range(failures)
+        ]
+        with (
+            mock.patch("urllib.request.urlopen", side_effect=[*errors, resp]),
+            mock.patch.object(fetch, "_pace"),
+            mock.patch("time.sleep") as slept,
+            mock.patch("sys.stderr"),
+        ):
+            try:
+                result = fetch.get(url)
+            except urllib.error.URLError as e:
+                result = getattr(e, "code", None)
+        return result, [call.args[0] for call in slept.call_args_list]
+
+    def test_a_raw_file_outlasts_a_short_outage(self):
+        waits = list(fetch.RAW_RETRY_DELAYS)
+        self.assertEqual(self.fetched(self.RAW, 5), (b"file", waits))
+        self.assertGreaterEqual(sum(waits), 200)
+
+    def test_a_raw_file_is_given_up_in_the_end(self):
+        waits = list(fetch.RAW_RETRY_DELAYS)
+        self.assertEqual(self.fetched(self.RAW, 6), (503, waits))
+
+    def test_a_missing_raw_file_isnt_tried_again(self):
+        self.assertEqual(self.fetched(self.RAW, 1, code=404), (404, []))
+
+    def test_no_answer_is_tried_again_too(self):
+        waits = list(fetch.RAW_RETRY_DELAYS)
+        self.assertEqual(self.fetched(self.RAW, 5, code=None), (b"file", waits))
+        self.assertEqual(self.fetched(self.RAW, 6, code=None), (None, waits))
+
+    def test_the_api_keeps_its_short_retries(self):
+        api = "https://api.github.com/x"
+        self.assertEqual(self.fetched(api, 2), (b"file", [10, 20]))
+        self.assertEqual(self.fetched(api, 3), (503, [10, 20]))
+
+
 class IssuesAndMerged(unittest.TestCase):
     def test_open_issues_every_page(self):
         pages = [

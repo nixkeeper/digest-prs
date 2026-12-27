@@ -172,7 +172,9 @@ On the `data` branch:
   a run stops asking and leaves the rest for the next.
 
 Every request is one at a time, at most one a second, with a User-Agent
-naming this repository.
+naming this repository. A server error is tried again: twice over half a
+minute, or for about four minutes for the other digests' files, which a run
+can't do without.
 
 ## Running it
 
