@@ -78,7 +78,8 @@ def _open(req, timeout=60, limit_waits=False):
     limit_waits (GraphQL's queries) on GitHub's secondary rate limit, after
     the wait it asks for; raises the last error."""
     delays = RAW_RETRY_DELAYS if req.host == RAW_HOST else RETRY_DELAYS
-    for delay in (*delays, None):  # None: the last try
+    # None: the last try, which returns or raises.
+    for delay in (*delays, None):  # pragma: no branch
         _pace()
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
