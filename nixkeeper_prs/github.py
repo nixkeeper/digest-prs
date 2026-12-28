@@ -20,9 +20,21 @@ from .sources import BY_NAME
 PAGE = 25
 LIST_PAGE = 100
 DETAILS_PAGE = 25
+# The update bot, and what its PRs' text says of the packages rebuilt with the
+# update: nixpkgs-review's result, for the commit it names, with a list of
+# those that "failed to build" (a cross, as an emoji or by its short name).
+BOT = "r-ryantm"
+REVIEW = "## `nixpkgs-review` result"
+REVIEW_COMMIT = re.compile(r"^Commit: `([0-9a-f]{40})`", re.MULTILINE)
+REVIEW_FAILED = re.compile(
+    r"<summary>(?:❌|:x:) \d+ packages? failed to build:</summary>\s*"
+    r"<ul>(.*?)</ul>",
+    re.DOTALL,
+)
+REVIEW_NAME = re.compile(r"<li>([^<\s]+)")
 # A PR's details: the same fields in every query.
 FIELDS = """
-  number title isDraft createdAt updatedAt
+  number title body isDraft createdAt updatedAt
   author { login }
   baseRefName headRefOid
   additions deletions changedFiles
@@ -65,14 +77,36 @@ query($cursor: String, $page: Int!) {
 """
 
 
+def failed_builds(body, head):
+    """The packages that failed to build with the update, sorted, by the
+    update bot's PR text (body). Only for the PR's commit now (head): the bot
+    may move its branch and title to a newer version and leave the text (6
+    of 16 on 2026-12-28), and that review is of another update."""
+    _, found, review = (body or "").partition(REVIEW)
+    commit = REVIEW_COMMIT.search(review)
+    if not found or not commit or commit.group(1) != head:
+        return []
+    return sorted(
+        {
+            name
+            for names in REVIEW_FAILED.findall(review)
+            for name in REVIEW_NAME.findall(names)
+        }
+    )
+
+
 def pr(node):
     """A PR as the digest keeps it, from its GraphQL node."""
+    author = (node.get("author") or {}).get("login") or "ghost"
+    failed = (
+        failed_builds(node.get("body"), node["headRefOid"]) if author == BOT else []
+    )
     commit = ((node.get("commits") or {}).get("nodes") or [{}])[0].get("commit") or {}
     reviews = (node.get("latestOpinionatedReviews") or {}).get("nodes") or []
     return {
         "n": node["number"],
         "title": node["title"],
-        "author": (node.get("author") or {}).get("login") or "ghost",
+        "author": author,
         "draft": node["isDraft"],
         "created": node["createdAt"],
         "updated": node["updatedAt"],
@@ -102,6 +136,7 @@ def pr(node):
         "noPRFailures": (
             ((commit.get("status") or {}).get("context") or {}).get("state")
         ),
+        **({"failedBuilds": failed} if failed else {}),
     }
 
 
