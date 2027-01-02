@@ -52,6 +52,12 @@ On the `data` branch:
     fails on Hydra now, `{package: {system: reason}}` (the reason from
     nixkeeper-hydra's digest, "" without one): maybe their fix. A PR
     touching many packages can match one in passing
+  - `failedBuilds`: on r-ryantm's PRs, the packages that failed to build
+    with the update when the bot built what it rebuilds (on x86_64-linux,
+    before opening the PR), from nixpkgs-review's result in the PR's text;
+    left out when that result is for another commit than the PR's now.
+    `failedOnMaster`: those of them that don't build on master either, by
+    Hydra: maybe not the update's fault
   - `mergeBot`: when a maintainer can merge it with the
     [merge bot](https://github.com/NixOS/nixpkgs/blob/master/ci/README.md#nixpkgs-merge-bot):
     nixpkgs' CI labels it `2.status: merge-bot eligible` (it knows who's a
@@ -84,8 +90,8 @@ On the `data` branch:
   and merged PRs listed (`issues`, `merged`, `staging`: how many and when,
   `staging.stagingNext` the cycle, and
   `issues.buildFailures` and `issues.updateRequests`: those issues by
-  verdict, `issues.updateRequestsTheBotReaches`; `alreadyIn` and
-  `hydraFailing`: how many PRs have each; a
+  verdict, `issues.updateRequestsTheBotReaches`; `alreadyIn`,
+  `hydraFailing` and `failedBuilds`: how many PRs have each; a
   listing that failed keeps the last one, its time saying so).
 - [`data/issues.json`](https://raw.githubusercontent.com/nixkeeper/digest-prs/data/data/issues.json):
   every open issue's number and title (`issues`: `[{"n", "title",

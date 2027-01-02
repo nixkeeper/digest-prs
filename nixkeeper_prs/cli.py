@@ -64,6 +64,7 @@ RAW = (
     "approvedBy",
     "ci",
     "noPRFailures",
+    "failedBuilds",
 )
 
 
@@ -383,6 +384,7 @@ def main(argv=None):
         "blocksBot": sum(1 for pr in prs if pr.get("blocksBot")),
         "alreadyIn": sum(1 for pr in prs if pr.get("alreadyIn")),
         "hydraFailing": sum(1 for pr in prs if pr.get("hydraFailing")),
+        "failedBuilds": sum(1 for pr in prs if pr.get("failedBuilds")),
         "mergeBot": {
             "eligible": sum(1 for pr in prs if pr.get("mergeBot")),
             "ready": sum(1 for pr in prs if (pr.get("mergeBot") or {}).get("ready")),

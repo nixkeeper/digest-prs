@@ -83,6 +83,65 @@ class GraphQL(unittest.TestCase):
         self.assertEqual(asked.call_args_list[1].args[1]["cursor"], "c")
 
 
+class FailedBuilds(unittest.TestCase):
+    """The packages an update breaks, from the update bot's PR text."""
+
+    HEAD = "a" * 40
+    BODY = """### Pre-merge build results
+
+This gives evidence on whether the upgrade will break dependent packages.
+
+## `nixpkgs-review` result
+
+Command: `nixpkgs-review --extra-nixpkgs-config '{ allowBroken = false; }'`
+Commit: `%s`
+
+---
+### `x86_64-linux`
+<details>
+  <summary>%s 2 packages failed to build:</summary>
+  <ul>
+    <li>xtensor-blas</li>
+    <li>python314Packages.xtensor-python (python314Packages.xtensor-python.dist)</li>
+  </ul>
+</details>
+<details>
+  <summary>✅ 1 package built:</summary>
+  <ul>
+    <li>xtensor</li>
+  </ul>
+</details>
+"""
+
+    def failed(self, body, **more):
+        node = {**NODE, "headRefOid": self.HEAD, "body": body, **more}
+        return github.pr(node).get("failedBuilds")
+
+    def test_the_failed_ones(self):
+        names = ["python314Packages.xtensor-python", "xtensor-blas"]
+        for cross in ("❌", ":x:"):  # as the bot writes it, and wrote it
+            with self.subTest(cross=cross):
+                self.assertEqual(self.failed(self.BODY % (self.HEAD, cross)), names)
+
+    def test_not_a_review_of_an_older_commit(self):
+        """The bot moved the PR to a newer version and left its text."""
+        self.assertIsNone(self.failed(self.BODY % ("b" * 40, "❌")))
+
+    def test_none(self):
+        all_built = (self.BODY % (self.HEAD, "❌")).replace("failed to build", "built")
+        for body in (None, "", "no review here", all_built):
+            with self.subTest(body=body):
+                self.assertIsNone(self.failed(body))
+
+    def test_only_the_bots(self):
+        body = self.BODY % (self.HEAD, "❌")
+        self.assertIsNone(self.failed(body, author={"login": "someone"}))
+
+    def test_kept_between_full_sweeps(self):
+        self.assertIn("failedBuilds", cli.RAW)
+        self.assertIn(" body ", github.FIELDS)
+
+
 class Diffs(unittest.TestCase):
     A = (
         b"diff --git a/f b/f\nindex 1a2b..3c4d 100644\n--- a/f\n+++ b/f\n"

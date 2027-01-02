@@ -12,9 +12,11 @@ import re
 from nixkeeper.versions import is_newer
 
 from . import nixversions
+from .github import BOT
 from .sources import BY_NAME, canonical
 
-BOT = "r-ryantm"
+# Where the bot builds the packages an update rebuilds.
+REVIEW_SYSTEM = "x86_64-linux"
 # nixpkgs' CI opens PRs of its own (automated, like the update bot's).
 CI_BOT = "nixpkgs-ci"
 # nixpkgs' CI labels a PR the merge bot would merge for a maintainer (it
@@ -205,6 +207,18 @@ def hydra_failing(names, jobs):
     return found
 
 
+def failing_on_master(names, jobs):
+    """Those of the packages named (a PR's failedBuilds) that don't build on
+    master either, by Hydra (jobs: sources.jobs'), on x86_64-linux, where the
+    update bot built them: theirs may not be the update's fault."""
+    return [
+        name
+        for name in names
+        if ((jobs.get(name.lower()) or {}).get(REVIEW_SYSTEM) or {}).get("status")
+        in ("failed", "dependency")
+    ]
+
+
 def already_in(attr, index, master):
     """{"attr", "version"} when an init PR's attribute is in nixpkgs already
     (the channel's index, or master: built by Hydra): added some other way
@@ -253,6 +267,8 @@ def analyse(prs, index, master, queue, known, jobs=None):
         touched = set(packages) | ({target} if target and kind != "init" else set())
         if failing := hydra_failing(touched, jobs or {}):
             facts["hydraFailing"] = failing
+        if on_master := failing_on_master(pr.get("failedBuilds") or [], jobs or {}):
+            facts["failedOnMaster"] = on_master
         pr.update(facts)
         if pr["n"] in known:
             h, seen = known[pr["n"]]

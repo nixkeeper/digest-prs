@@ -236,6 +236,25 @@ class Analyse(unittest.TestCase):
         # A by-name directory counts, whatever the title.
         self.assertEqual(by_n[2]["hydraFailing"], {"newthing": {"x86_64-linux": ""}})
 
+    def test_failed_builds_that_fail_on_master_too(self):
+        failed = ["a", "B", "c", "d", "tests.e"]
+        prs = [
+            pr(1, "foo: 1.0 -> 1.1", "r-ryantm", failedBuilds=failed),
+            pr(2, "bar: 2.0 -> 2.1", "r-ryantm", failedBuilds=["c"]),
+        ]
+        jobs = {
+            "a": {"x86_64-linux": {"status": "failed", "build": "1"}},
+            "b": {"x86_64-linux": {"status": "dependency", "build": "2"}},
+            "c": {
+                "x86_64-linux": {"status": "ok", "build": "3"},
+                "aarch64-darwin": {"status": "failed", "build": "4"},
+            },
+            "d": {"x86_64-linux": {"status": "queued", "build": ""}},
+        }
+        found, _ = facts.analyse(prs, INDEX, {}, {}, {}, jobs)
+        self.assertEqual(found[0]["failedOnMaster"], ["a", "B"])
+        self.assertNotIn("failedOnMaster", found[1])
+
 
 if __name__ == "__main__":
     unittest.main()
